@@ -23,13 +23,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
-        working-directory: iOSLauncher
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleDebug --no-daemon
+          elif [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: iOSLauncher/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
